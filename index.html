@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ham Radio Foundation Mock Exam</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f4f7f6;
+        }
+        header {
+            text-align: center;
+            background: #2c3e50;
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        .question-container {
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+        }
+        .question-text {
+            font-weight: bold;
+            font-size: 1.1em;
+            margin-bottom: 15px;
+        }
+        .options-list {
+            list-style: none;
+            padding: 0;
+        }
+        .option {
+            margin-bottom: 10px;
+            padding: 10px;
+            border: 1px solid #eee;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .option:hover {
+            background-color: #f9f9f9;
+        }
+        .option input {
+            margin-right: 10px;
+        }
+        .feedback {
+            display: none;
+            margin-top: 15px;
+            padding: 10px;
+            border-radius: 4px;
+            font-size: 0.95em;
+        }
+        /* Result Styles */
+        .correct { border: 2px solid #27ae60 !important; background-color: #eafaf1; }
+        .incorrect { border: 2px solid #e74c3c !important; background-color: #fdedec; }
+        .explanation { font-style: italic; margin-top: 5px; color: #555; }
+        
+        #submit-btn {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            background: #27ae60;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.2em;
+            cursor: pointer;
+            margin-bottom: 40px;
+        }
+        #submit-btn:hover { background: #219150; }
+        
+        #result-summary {
+            display: none;
+            text-align: center;
+            padding: 20px;
+            background: #fff;
+            border: 3px solid #2c3e50;
+            border-radius: 8px;
+            margin-bottom: 30px;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Foundation Licence Mock Exam</h1>
+    <p>30 Questions | Pass Mark: 22/30 (approx 75%)</p>
+</header>
+
+<div id="result-summary"></div>
+<div id="quiz-form"></div>
+<button id="submit-btn" onclick="submitExam()">Submit Exam</button>
+
+<script>
+const quizData = [
+    {
+        q: "What is the primary purpose of the Amateur Radio Service?",
+        a: ["For commercial broadcasting", "Self-training, intercommunication and technical investigations", "To provide a backup for emergency services only", "For encrypted private messaging"],
+        correct: 1,
+        exp: "The licence specifically states it is for self-training and technical research, not for business or commercial use."
+    },
+    {
+        q: "Who is responsible for the station's operation at all times?",
+        a: ["The local radio club", "Ofcom", "The Licensee", "The RSGB"],
+        correct: 2,
+        exp: "The person named on the licence (the Licensee) is legally responsible for the station's transmissions."
+    },
+    {
+        q: "What is the maximum power output allowed for a Foundation licensee?",
+        a: ["5 Watts", "10 Watts", "50 Watts", "100 Watts"],
+        correct: 1,
+        exp: "Foundation licensees are limited to 10 Watts (PEP) at the transmitter output."
+    },
+    {
+        q: "How often must you give your callsign during a period of transmission?",
+        a: ["Every 5 minutes", "Only at the start of a contact", "As often as is practicable", "Every 15 minutes"],
+        correct: 2,
+        exp: "You must transmit your callsign as often as is practicable so that your station can be identified."
+    },
+    {
+        q: "What is the phonetic for the letter 'H'?",
+        a: ["Happy", "Hotel", "Henry", "Hawaii"],
+        correct: 1,
+        exp: "The standard international phonetic alphabet uses 'Hotel' for H."
+    },
+    {
+        q: "What is the Band Plan used for?",
+        a: ["To show where different modes (like CW or Data) should operate", "To list the legal power limits", "To show the prices of radios", "To list the names of all operators"],
+        correct: 0,
+        exp: "Band plans are voluntary agreements that help different modes of operation coexist without interference."
+    },
+    {
+        q: "Which component is used to store an electric charge?",
+        a: ["Resistor", "Inductor", "Capacitor", "Transistor"],
+        correct: 2,
+        exp: "Capacitors store energy in an electric field."
+    },
+    {
+        q: "What is the unit of Frequency?",
+        a: ["Ohm", "Hertz", "Volt", "Ampere"],
+        correct: 1,
+        exp: "Frequency is measured in Hertz (Hz), representing cycles per second."
+    },
+    {
+        q: "What does a 'Dummy Load' do?",
+        a: ["Increases the range of a signal", "Converts RF energy into heat without radiating", "Acts as a spare battery", "Amplifies the audio"],
+        correct: 1,
+        exp: "A dummy load allows you to test a transmitter without sending a signal over the air."
+    },
+    {
+        q: "In the formula V = I x R, what does 'I' stand for?",
+        a: ["Impedance", "Inductance", "Current", "Insulation"],
+        correct: 2,
+        exp: "I represents Current, measured in Amperes."
+    },
+    {
+        q: "Which of these is a safe way to handle a lead-acid battery?",
+        a: ["Charge it in a sealed box", "Keep it in a well-ventilated area", "Short out the terminals to test it", "Carry it by the wires"],
+        correct: 1,
+        exp: "Charging batteries can produce explosive hydrogen gas, so ventilation is essential."
+    },
+    {
+        q: "Why should you use a fuse in a power lead?",
+        a: ["To stop the radio getting too hot", "To protect the equipment and wiring from excessive current", "To improve the signal quality", "To reduce the voltage"],
+        correct: 1,
+        exp: "Fuses break the circuit if a fault causes too much current to flow, preventing fires."
+    },
+    {
+        q: "What is 'Modulation'?",
+        a: ["The process of tuning an antenna", "Adding information to a carrier wave", "Measuring the SWR", "Grounding the radio"],
+        correct: 1,
+        exp: "Modulation is the process of impressing voice or data onto a radio frequency carrier."
+    },
+    {
+        q: "Which type of wave propagates best through the Ionosphere?",
+        a: ["VHF", "UHF", "HF", "Microwaves"],
+        correct: 2,
+        exp: "High Frequency (HF) signals can 'skip' or refract off the Ionosphere for long-distance communication."
+    },
+    {
+        q: "What is an SWR meter used for?",
+        a: ["To measure the signal strength of others", "To check the match between the transmitter and the antenna system", "To change the frequency", "To listen to CW"],
+        correct: 1,
+        exp: "Standing Wave Ratio (SWR) measures how much power is being reflected back to the transmitter."
+    },
+    {
+        q: "What should you do if you cause interference to a neighbor's TV?",
+        a: ["Tell them to move house", "Stop transmitting and investigate the cause", "Increase your power to override the TV", "Only transmit at night"],
+        correct: 1,
+        exp: "As a licensee, you must take steps to ensure your station is not causing undue interference."
+    },
+    {
+        q: "Which of these materials is a good insulator?",
+        a: ["Copper", "Aluminium", "Plastic", "Silver"],
+        correct: 2,
+        exp: "Plastic does not conduct electricity well and is an insulator."
+    },
+    {
+        q: "What is the wavelength of a 145MHz signal approximately?",
+        a: ["80 meters", "2 meters", "70 centimeters", "10 meters"],
+        correct: 1,
+        exp: "145MHz is in the 2-meter band."
+    },
+    {
+        q: "A feeder with high loss will...",
+        a: ["Make the antenna longer", "Reduce the power reaching the antenna", "Improve the SWR", "Make the radio louder"],
+        correct: 1,
+        exp: "Feeder loss means some of your signal is wasted as heat in the cable."
+    },
+    {
+        q: "What does 'CQ' mean?",
+        a: ["Closing station", "Contacting Queen", "A general call to any station", "Calling quickly"],
+        correct: 2,
+        exp: "CQ is the international call for anyone listening to respond."
+    },
+    {
+        q: "Which of these describes a 'Yagi' antenna?",
+        a: ["A vertical wire", "A directional antenna with elements", "A loop of wire", "A hidden antenna"],
+        correct: 1,
+        exp: "A Yagi is a beam antenna that focuses signal in one direction."
+    },
+    {
+        q: "RF burns are caused by...",
+        a: ["Touching a hot battery", "Touching an antenna or feeder while transmitting", "Sitting too close to the screen", "Sunburn"],
+        correct: 1,
+        exp: "Radio Frequency (RF) energy can cause deep tissue burns if touched during transmission."
+    },
+    {
+        q: "What is a 'Repeater' used for?",
+        a: ["To play music", "To extend the range of mobile and low power stations", "To block interference", "To record your voice"],
+        correct: 1,
+        exp: "Repeaters receive a signal on one frequency and re-transmit it on another to provide better coverage."
+    },
+    {
+        q: "What is the effect of 'Over-modulation' in FM?",
+        a: ["It makes the signal clearer", "It causes the signal to become too wide and interfere with other channels", "It increases the range", "It saves battery power"],
+        correct: 1,
+        exp: "Over-modulation causes 'splatter' into adjacent frequencies."
+    },
+    {
+        q: "The 'Audio Frequency' range is approximately...",
+        a: ["300Hz to 3000Hz for speech", "1MHz to 30MHz", "430MHz to 440MHz", "Only 50Hz"],
+        correct: 0,
+        exp: "Communications-quality audio is generally filtered to between 300Hz and 3kHz."
+    },
+    {
+        q: "What should you use to connect a transmitter to an antenna?",
+        a: ["Mains cable", "Coaxial cable", "String", "Bare copper wire"],
+        correct: 1,
+        exp: "Coaxial cable (Coax) is the standard shielded cable for RF."
+    },
+    {
+        q: "If you change your address, you must...",
+        a: ["Stop using radio forever", "Inform Ofcom and update your licence", "Tell the local police", "Do nothing"],
+        correct: 1,
+        exp: "Your licence details must be kept accurate and updated with the regulator (Ofcom)."
+    },
+    {
+        q: "What is the purpose of a 'Balun'?",
+        a: ["To measure voltage", "To connect a balanced antenna to an unbalanced feeder", "To amplify the signal", "To cool the transmitter"],
+        correct: 1,
+        exp: "Balun stands for Balanced-to-Unbalanced."
+    },
+    {
+        q: "Where should an outdoor antenna NOT be placed?",
+        a: ["On a chimney", "In a garden", "Near overhead power lines", "On a mast"],
+        correct: 2,
+        exp: "Antennas should never be near power lines due to the extreme risk of electrocution if they fall."
+    },
+    {
+        q: "A signal report of '5 and 9' means...",
+        a: ["Poor and quiet", "Perfectly readable and very strong", "Strong but unreadable", "Distorted"],
+        correct: 1,
+        exp: "In the RST system, 5 is the highest readability and 9 is the highest strength."
+    }
+];
+
+// Render Quiz
+const quizForm = document.getElementById('quiz-form');
+
+quizData.forEach((item, index) => {
+    const qDiv = document.createElement('div');
+    qDiv.className = 'question-container';
+    qDiv.id = `q-container-${index}`;
+
+    let optionsHtml = '';
+    item.a.forEach((option, i) => {
+        optionsHtml += `
+            <label class="option" id="label-${index}-${i}">
+                <input type="radio" name="q${index}" value="${i}">
+                ${option}
+            </label>
+        `;
+    });
+
+    qDiv.innerHTML = `
+        <div class="question-text">${index + 1}. ${item.q}</div>
+        <div class="options-list">${optionsHtml}</div>
+        <div class="feedback" id="feedback-${index}">
+            <strong id="stat-${index}"></strong><br>
+            <span class="explanation">${item.exp}</span>
+        </div>
+    `;
+    quizForm.appendChild(qDiv);
+});
+
+function submitExam() {
+    let score = 0;
+    const total = quizData.length;
+
+    quizData.forEach((item, index) => {
+        const selected = document.querySelector(`input[name="q${index}"]:checked`);
+        const container = document.getElementById(`q-container-${index}`);
+        const feedback = document.getElementById(`feedback-${index}`);
+        const stat = document.getElementById(`stat-${index}`);
+        
+        feedback.style.display = 'block';
+        
+        // Disable further input
+        const inputs = document.getElementsByName(`q${index}`);
+        inputs.forEach(input => input.disabled = true);
+
+        if (selected && parseInt(selected.value) === item.correct) {
+            score++;
+            container.classList.add('correct');
+            stat.innerText = "Correct!";
+            stat.style.color = "#27ae60";
+        } else {
+            container.classList.add('incorrect');
+            stat.innerText = `Incorrect. The correct answer was: ${item.a[item.correct]}`;
+            stat.style.color = "#e74c3c";
+            
+            // Highlight the correct option label
+            document.getElementById(`label-${index}-${item.correct}`).style.fontWeight = "bold";
+            document.getElementById(`label-${index}-${item.correct}`).style.color = "#27ae60";
+        }
+    });
+
+    // Show result summary
+    const resultSummary = document.getElementById('result-summary');
+    const percent = Math.round((score / total) * 100);
+    const passStatus = score >= 22 ? "<span style='color:green'>PASSED</span>" : "<span style='color:red'>FAILED</span>";
+    
+    resultSummary.style.display = 'block';
+    resultSummary.innerHTML = `
+        <h2>Result: ${score} / ${total} (${percent}%)</h2>
+        <h3>Status: ${passStatus}</h3>
+        <p>Foundation Pass Mark is usually around 22/30.</p>
+        <button onclick="window.location.reload()" style="padding:10px; cursor:pointer;">Retry Exam</button>
+    `;
+
+    // Scroll to top to see result
+    window.scrollTo({top: 0, behavior: 'smooth'});
+    document.getElementById('submit-btn').style.display = 'none';
+}
+</script>
+
+</body>
+</html>
